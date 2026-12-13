@@ -112,6 +112,14 @@ jobs:
           name: ${{ inputs.artifact }}
           path: ${{ runner.temp }}/pkgs
 
+      # ubuntu-latest is ubuntu-26.04, which ships no Miniconda and sets no $CONDA (2026-12-13,
+      # Isabelle_Semantic_Embedding run 49115827591).  setup-miniconda installs a runner-owned
+      # Miniforge (conda-forge only) and exports $CONDA.
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: ""     # no default `test` env: only base is used
+
       - name: Install rclone (>= 1.74) and conda-index
         run: |
           set -euo pipefail
@@ -122,9 +130,9 @@ jobs:
           # SIGPIPE that gives rclone (exit 141) fails the step -- a race that lost
           # once (isabelle-rpc 0.5.1, run 37221913392).  sed reads to the end.
           rclone version | sed -n 1p
-          # the runner's preinstalled Miniconda is ROOT-owned -- conda install would EACCES
-          sudo chown -R "$(id -u):$(id -g)" "$CONDA"
           $CONDA/bin/conda install -y -n base -c conda-forge conda-index -q
+          # Re-indexing runs only after the upload: a broken conda-index must fail here.
+          $CONDA/bin/python -m conda_index --help > /dev/null
 
       - name: Configure the R2 remote (credentials never touch the disk)
         env:

@@ -5,7 +5,29 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-11-11 — `isabelle-sledgehammer-fact-trigger` 2026.0.3 (build `Isabelle2026_0`,
+Last updated: 2026-12-13 — `isabelle-semantic-embedding` 0.6.0 (build 0, five subdirs) and
+`isabelle-semantic-data` 2026.12.13.1540 (build 0), the first of both on Isabelle2026.
+0.6.0 requires `isabelle >=2026,<2026.1`, `isabelle-rpc >=0.6.0` and `isabelle-performant-ml
+>=0.3.0,<0.4.0`; tag `v0.6.0` = 6034a9d. Its dry run 49114286002 passed on attempt 2 (attempt 1's
+universal2 natives failed the timing test `test_the_kernel_releases_the_gil`, unchanged since 0.5.0).
+The tag run 49115827591 built and verified everything, but its publish job died before uploading:
+`ubuntu-latest` is now the ubuntu-26.04 image, which has no preinstalled Miniconda and no `$CONDA`.
+Fixed in this repository's `publish-conda.yml` (c9e2986: setup-miniconda installs Miniforge); the new
+run 49124525318 on the tag published (verify green on linux-64, linux-aarch64 and win-64). `build.yml` (the `isabelle`
+package) and `component-win-hooks-probe.yml` still use the preinstalled `$CONDA` on `ubuntu-latest`
+and would fail the same way. The tag's PyPI run (wheels.yml 49115827539) waits at its approval gate,
+left unapproved: PyPI stays at 0.2.0. The data package holds the semantic DB after the Isabelle2026
+migration, two generations (Isabelle2026 and 2025-2, `prune --keep 2`), 3,002,600 exported records;
+`.conda` 20,087,222,641 bytes, built on cslh19 from the Hugging Face snapshot and dispatched as
+`prebuilt` (run 49133628059: publish and smoke green). Its run dependency moved from
+`isabelle-semantic-embedding >=0.3.0` to `>=0.6.0` (owner, 2026-12-13), so an Isabelle2025-2
+environment keeps 2026.10.09.0024. `download-counter.py check` printed nothing for either. Direct
+dependents on the channel, not released: `isabelle-ai` 0.2.0 and 0.3.0 (semantic-data `>=2026.7.26` /
+`>=2026.10.9`) and `isabelle-minilang` 0.6.0 and 0.7.0 (semantic-embedding `>=0.3.0` / `>=0.5.0`,
+`isabelle >=2025.2,<2025.3`); by their requirements no solve pairs them with 0.6.0 or with the new
+data, and an isabelle-minilang for Isabelle2026 is the next release that needs both.
+
+Before that, 2026-11-11 — `isabelle-sledgehammer-fact-trigger` 2026.0.3 (build `Isabelle2026_0`,
 release tag `Isabelle2026/sledgehammer_fact_trigger/3`) and `isabelle-patch-control` 1.1.0 (build
 `pyh4616a5c_0`), published in one batch. The feature release collects every place found where
 Sledgehammer or Metis wrote a fact reference as text that Isar does not read back as that fact:
@@ -180,7 +202,7 @@ by the owner's decision of 2026-10-03).
 
 | Package | Version | Shape |
 |---|---|---|
-| `isabelle` | 2026; 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0 and 0.3.1 and `isabelle-rpc` 0.5.2, 0.5.3 and 0.6.0 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.1 and 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.1, 2026.0.2 and 2026.0.3 pin the build `isabelle ==2026 0`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
+| `isabelle` | 2026; 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0 and 0.3.1, `isabelle-rpc` 0.5.2, 0.5.3 and 0.6.0 and `isabelle-semantic-embedding` 0.6.0 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.1 and 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.1, 2026.0.2 and 2026.0.3 pin the build `isabelle ==2026 0`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
 | `isabelle-patch-control` | 1.1.0 | noarch python, the patch tool that applies and reverses feature packages; released by the patch tool's `release-features.yml`, together with feature packages |
 | `isabelle-bicompose-rename-fix` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches `src/Pure/thm.ML` of the environment's Isabelle at install; Isabelle2026 only; license BSD-3-Clause (2026.0.1 has none); released by the patch tool's `release-features.yml` |
 | `isabelle-fast-abbrev-printing` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches five files of Pure (`item_net.ML`, `consts.ML`, `Isar/proof_context.ML`, `ROOT.ML`, and the new `improved_net.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-bicompose-rename-fix` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
@@ -192,8 +214,8 @@ by the owner's decision of 2026-10-03).
 | `isabelle-minilang` | 0.7.0 | noarch python, session + AoA; PyPI `IsaMini` 0.5.0 (not updated) |
 | `rocksdict` | 0.3.29 | third-party repackage, 5 subdirs x CPython 3.11-3.14 |
 | `json-spec` | 0.12.0 | third-party repackage, noarch — conda-forge has NO usable version |
-| `isabelle-semantic-embedding` | 0.5.0 | **per-platform, 5 subdirs**, abi3 (3.12-3.14); PyPI 0.2.0 (not updated) |
-| `isabelle-semantic-data` | 2026.10.09.0024 | noarch generic, **data**: the read-only system layer of the semantic DB; version = export timestamp; **8.99 GiB** (1.44M records with their vectors), built off-runner — see the fourth-wave notes |
+| `isabelle-semantic-embedding` | 0.6.0 | **per-platform, 5 subdirs**, abi3 (3.12-3.14); Isabelle2026 only (0.5.0 is the last for 2025.2); PyPI 0.2.0 (not updated) |
+| `isabelle-semantic-data` | 2026.12.13.1540 | noarch generic, **data**: the read-only system layer of the semantic DB; version = export timestamp; **18.71 GiB** (3.0M records with their vectors, two generations: Isabelle2026 and 2025-2), built off-runner; needs semantic-embedding >=0.6.0 (2026.10.09.0024 is the last for 2025.2) |
 | `isabelle-ai` | 0.3.0 (build 2) | noarch generic, **metapackage** — minilang + mcp + semantic-data, no files of its own; its floors are the channel's newest at every release (`minilang >=0.7.0`, `mcp >=0.7.0`, `semantic-data >=2026.10.09`) |
 | `isabelle-nunchaku` | 0.5.2 | component, **linux-64 only**; **no longer released** (owner, 2026-10-31): its workflow and recipe are removed, the published 0.5.2 stays |
 

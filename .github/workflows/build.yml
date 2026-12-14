@@ -186,12 +186,21 @@ jobs:
           name: ${{ inputs.release }}-bundles
           path: ${{ runner.temp }}/bundles
 
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: ""
+
+      - name: Install conda build verification tools
+        run: |
+          set -euo pipefail
+          "$CONDA/bin/conda" install -y -n base -c conda-forge conda-index zstandard -q
+
       - name: "Build the conda packages"
         run: |
           set -euo pipefail
           export WORK="$RUNNER_TEMP/pack"
-          # check_pristine.py reads the .conda's zstd members: the runner's Miniconda has
-          # the zstandard module, its system python3 does not.
+          # check_pristine.py needs zstd support to read .conda members.
           export PYTHON="$CONDA/bin/python"
 
           # conda subdir | official bundle (releases/<release>/SHA256SUMS lists them)
@@ -220,12 +229,6 @@ jobs:
       - name: "Index a local channel and install linux-64 from it"
         run: |
           set -euo pipefail
-          # The runner's preinstalled Miniconda is ROOT-owned; without this, both the
-          # `conda install` below and the package cache that `conda create` writes to
-          # ($CONDA/pkgs) fail with EACCES.
-          sudo chown -R "$(id -u):$(id -g)" "$CONDA"
-          $CONDA/bin/conda install -y -n base -c conda-forge conda-index -q
-
           mkdir -p "$CH/noarch"
           for f in "$OUT"/*/isabelle-*.conda; do
             s=$(basename "$(dirname "$f")"); mkdir -p "$CH/$s"; cp "$f" "$CH/$s/"

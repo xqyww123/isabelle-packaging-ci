@@ -90,11 +90,15 @@ jobs:
             cat -A "$work/$f"
           done
 
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: ""
+
       - name: "Index it into a local channel (done here: conda-forge TLS is flaky on win)"
         run: |
           set -euo pipefail
-          # into the runner's preinstalled miniconda, so conda_index finds `conda` itself
-          sudo "$CONDA/bin/python" -m pip install --quiet conda-index
+          "$CONDA/bin/conda" install -y -n base -c conda-forge conda-index -q
           CH="$GITHUB_WORKSPACE/local-channel"
           mkdir -p "$CH/noarch"
           find "$GITHUB_WORKSPACE/out" -name '*.conda' -exec cp {} "$CH/noarch/" \;

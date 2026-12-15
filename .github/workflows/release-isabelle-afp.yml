@@ -7,7 +7,7 @@
 # build number, archive, tree digest, session count -- so the only input is dry_run.
 #
 # Verification follows PACKAGING_RULES.md "What verification must assert", except that of
-# the 1,074 sessions only GoedelGod is built (the owner accepted this, 2026-12-15): the
+# the AFP's sessions only GoedelGod is built (the owner accepted this, 2026-12-15): the
 # tree digest proves the payload is the tree the database build compiled with proofs, and
 # a structure check covers every session.
 name: release-isabelle-afp
@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           # --render-only prints the rendered recipe as JSON on stdout.
-          /tmp/rattler-build build --recipe "$RECIPE" --render-only 2>/dev/null > "$RUNNER_TEMP/render.json"
+          /tmp/rattler-build build --recipe "$RECIPE" --render-only > "$RUNNER_TEMP/render.json"
           python3 -c 'import json,sys; c=json.load(open(sys.argv[1]))[0]["recipe"]["context"]; print("tree_sha256=%s" % c["tree_sha256"]); print("sessions=%d" % c["sessions"])' \
             "$RUNNER_TEMP/render.json" | tee -a "$GITHUB_OUTPUT"
 
@@ -194,18 +194,16 @@ jobs:
           grep -q 'isabelle-afp/thys' "$hu/etc/components" \
             || { echo "::error::the post-link did not register share/isabelle-afp/thys"; exit 1; }
 
-          # The AFP's etc/settings writes "### Version mismatch" to stderr on a wrong
-          # Isabelle; nothing may come out there.
-          afp="$("$ISA" getenv -b AFP 2> "$RUNNER_TEMP/getenv.err")"
-          if [ -s "$RUNNER_TEMP/getenv.err" ]; then
-            cat "$RUNNER_TEMP/getenv.err"; echo "::error::isabelle getenv wrote to stderr"; exit 1
-          fi
+          vals="$("$ISA" getenv -b AFP AFP_VERSION ISABELLE_NAME)"
+          { read -r afp; read -r afp_version; read -r isabelle_name; } <<< "$vals"
+          echo "AFP=$afp AFP_VERSION=$afp_version ISABELLE_NAME=$isabelle_name"
+          # What the AFP's etc/settings only warns about ("### Version mismatch").
+          [ "$isabelle_name" = "Isabelle$afp_version" ] \
+            || { echo "::error::the environment's Isabelle is not the release this AFP is for"; exit 1; }
           case "$afp" in /cygdrive/*) afp="/${afp#/cygdrive/}" ;; esac
           want="$CONDA_PREFIX/share/isabelle-afp/thys"
           if [ "$RUNNER_OS" = Windows ]; then want=$(cygpath -u "$want"); fi
-          echo "AFP=$afp"
-          # Windows paths ignore case (Isabelle writes the drive letter in capitals).
-          [ "${afp,,}" = "${want,,}" ] || { echo "::error::AFP is not $want"; exit 1; }
+          [ "$afp" = "$want" ] || { echo "::error::AFP is $afp, not $want"; exit 1; }
 
       - name: "The structure of all sessions loads"
         run: |

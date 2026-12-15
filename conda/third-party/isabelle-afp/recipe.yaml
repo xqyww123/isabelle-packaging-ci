@@ -117,9 +117,9 @@ about:
     The Archive of Formal Proofs, release afp-2026-10-26 for Isabelle2026, as an Isabelle
     component: installing it registers its 1,074 sessions with the environment's Isabelle.
 
-    This is not the official release: it differs in 112 .thy files.  `nitpick` commands
-    are removed from 111 files of 28 entries (counterexample probes that time out in
-    parallel builds; each is followed by `oops`, so no theorem is lost).  One
+    This is not the official release: it differs in 112 .thy files.  `nitpick` calls are
+    removed from 111 files of 28 entries (they time out in parallel builds; Nitpick never
+    changes a proof, so no theorem is lost).  One
     instantiation in Rank_Nullity_Theorem/Miscellaneous.thy is commented out: it
     duplicates the one in HOL-Library.Function_Real_Vectors (new in Isabelle2026); import
     that theory instead.  The patch is in conda/third-party/isabelle-afp/ of
@@ -131,6 +131,7 @@ about:
     choose an AFP session as the editor's logic).  The semantic database finds AFP
     entities only in theories that come from a heap.
 
-    Another AFP registered in the same environment, or passed with -d, makes every
-    command that loads sessions fail with "Duplicate session".  To use this one instead:
-    isabelle components -x <that AFP>/thys -u "$CONDA_PREFIX/share/isabelle-afp/thys"
+    Another AFP registered in the same environment makes every command that loads
+    sessions fail with "Duplicate session" (so does one passed with -d: stop passing it).
+    Installing this package has registered it; to use it, unregister the other:
+    isabelle components -x <that AFP>/thys (the path as `isabelle components -l` lists it).

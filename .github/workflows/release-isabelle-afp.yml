@@ -1,0 +1,255 @@
+# Release the conda package `isabelle-afp` on https://conda.qiyuan.me: the AFP the
+# semantic database was built from (conda/third-party/isabelle-afp/recipe.yaml says what
+# and why).
+#
+# Releasing: the SKILL conda-release (dispatch-released).  Changing this workflow or the
+# recipe: PACKAGING_RULES.md.  The recipe pins everything a release names -- version,
+# build number, archive, tree digest, session count -- so the only input is dry_run.
+#
+# Verification follows PACKAGING_RULES.md "What verification must assert", except that of
+# the 1,074 sessions only GoedelGod is built (the owner accepted this, 2026-12-15): the
+# tree digest proves the payload is the tree the database build compiled with proofs, and
+# a structure check covers every session.
+name: release-isabelle-afp
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and verify only -- do NOT publish to the channel"
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-isabelle-afp
+  cancel-in-progress: false
+
+env:
+  RECIPE: conda/third-party/isabelle-afp/recipe.yaml
+
+jobs:
+  build:
+    name: "Build isabelle-afp (noarch)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sessions: ${{ steps.pins.outputs.sessions }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install rattler-build
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/rattler-build \
+            https://github.com/prefix-dev/rattler-build/releases/download/v0.69.1/rattler-build-x86_64-unknown-linux-musl
+          chmod +x /tmp/rattler-build
+          /tmp/rattler-build --version
+
+      - name: "Read the recipe's pins"
+        id: pins
+        run: |
+          set -euo pipefail
+          # --render-only prints the rendered recipe as JSON on stdout.
+          /tmp/rattler-build build --recipe "$RECIPE" --render-only 2>/dev/null > "$RUNNER_TEMP/render.json"
+          python3 -c 'import json,sys; c=json.load(open(sys.argv[1]))[0]["recipe"]["context"]; print(f"tree_sha256={c[\"tree_sha256\"]}"); print(f"sessions={c[\"sessions\"]}")' \
+            "$RUNNER_TEMP/render.json" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the package
+        run: |
+          set -euo pipefail
+          # The recipe's build script checks the patched tree against tree_sha256.
+          /tmp/rattler-build build --recipe "$RECIPE" --output-dir "$GITHUB_WORKSPACE/out" --test skip
+          find "$GITHUB_WORKSPACE/out" -name '*.conda' -printf '  %10s  %p\n'
+
+      - name: "Payload: the tree, the four hooks, nothing else; within Windows' MAX_PATH"
+        env:
+          TREE_SHA256: ${{ steps.pins.outputs.tree_sha256 }}
+        run: |
+          set -euo pipefail
+          mapfile -t pkgs < <(find "$GITHUB_WORKSPACE/out" -name 'isabelle-afp-*.conda')
+          [ "${#pkgs[@]}" -eq 1 ] || { echo "::error::expected one package, found ${#pkgs[@]}"; exit 1; }
+          pkg=${pkgs[0]}
+
+          # A .conda is a zip of two zstd tarballs; read the payload itself.
+          pip install --quiet zstandard
+          work=$(mktemp -d)
+          python3 -c "import sys,zipfile,tarfile,io,zstandard; z=zipfile.ZipFile(sys.argv[1]); b=next(n for n in z.namelist() if n.startswith('pkg-') and n.endswith('.tar.zst')); r=zstandard.ZstdDecompressor().stream_reader(io.BytesIO(z.read(b))); tarfile.open(fileobj=io.BytesIO(r.read())).extractall(sys.argv[2])" "$pkg" "$work"
+
+          # Nothing besides the tree and the hooks.
+          top=$(cd "$work/share/isabelle-afp" && ls -A | tr '\n' ' ')
+          [ "$top" = "etc thys tools " ] || { echo "::error::share/isabelle-afp holds: $top"; exit 1; }
+          rest=$(cd "$work" && find . ! -type d ! -path './share/isabelle-afp/*' | LC_ALL=C sort | tr '\n' ' ')
+          hooks="./Scripts/.isabelle-afp-post-link.bat ./Scripts/.isabelle-afp-pre-unlink.bat ./bin/.isabelle-afp-post-link.sh ./bin/.isabelle-afp-pre-unlink.sh "
+          [ "$rest" = "$hooks" ] || { echo "::error::besides the tree the payload holds: $rest"; exit 1; }
+          echo "  OK  the tree and the four hooks"
+
+          # The tree is the pinned one, byte for byte.
+          digest=$(bash conda/third-party/isabelle-afp/tree-digest.sh "$work/share/isabelle-afp")
+          if [ "$digest" != "$TREE_SHA256" ]; then
+            bash conda/third-party/isabelle-afp/tree-digest.sh -l "$work/share/isabelle-afp"
+            echo "::error::the payload's tree digest is $digest, the recipe pins $TREE_SHA256"
+            exit 1
+          fi
+          echo "  OK  tree digest $digest"
+
+          # The hooks address the registered directory, and the .bat files are CRLF.
+          for a in post-link pre-unlink; do
+            grep -qF '/share/isabelle-afp/thys"' "$work/bin/.isabelle-afp-$a.sh" \
+              || { echo "::error::$a.sh does not name share/isabelle-afp/thys"; exit 1; }
+            grep -qF '\share\isabelle-afp\thys"' "$work/Scripts/.isabelle-afp-$a.bat" \
+              || { echo "::error::$a.bat does not name share\\isabelle-afp\\thys"; exit 1; }
+            grep -qU $'\r$' "$work/Scripts/.isabelle-afp-$a.bat" \
+              || { echo "::error::$a.bat is not CRLF"; exit 1; }
+          done
+          echo "  OK  hook paths; .bat files in CRLF"
+
+          # MAX_PATH (259 usable characters, long paths off by default): conda unpacks
+          # to <pkgs>\<file name without .conda>\<path in package>, for the pkgs dir of a
+          # 20-character account name (scripts/pack.sh step 4).
+          PKGS_DIR='C:\Users\12345678901234567890\AppData\Local\miniconda3\pkgs\'
+          stem=$(basename "$pkg" .conda)
+          budget=$(( 259 - ${#PKGS_DIR} - ${#stem} - 1 ))
+          longest=$(cd "$work" && find . -mindepth 1 | sed 's|^\./||' | awk '{ print length($0), $0 }' | sort -rn | sed -n 1p)
+          echo "longest path in the package: $longest (budget $budget, margin $(( budget - ${longest%% *} )))"
+          [ "${longest%% *}" -le "$budget" ] \
+            || { echo "::error::the longest in-package path is over the $budget-character budget"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conda-packages
+          path: out/**/*.conda
+          if-no-files-found: error
+
+  # Install and use the package before publishing: a published file is permanent.  No
+  # step may swallow a failure, because publish needs both legs.  The Windows idioms are
+  # those of isabelle-performant-ml's verify job.
+  verify:
+    name: "Verify before publishing (${{ matrix.os }})"
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash -l {0}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: conda-packages
+          path: ${{ runner.temp }}/pkgs
+
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-update-conda: true
+
+      - name: Index the freshly built package into a local channel
+        run: |
+          set -euo pipefail
+          CH="$RUNNER_TEMP/local-channel"
+          mkdir -p "$CH/noarch"
+          find "$RUNNER_TEMP/pkgs" -name '*.conda' -exec cp {} "$CH/noarch/" \;
+          # The base env's interpreter: bare `python` is /usr/bin/python on Linux, and
+          # Windows' Miniconda has no bin/.
+          if [ "$RUNNER_OS" = Windows ]; then PY="$CONDA/python.exe"; else PY="$CONDA/bin/python"; fi
+          "$PY" -m pip install --quiet conda-index
+          "$PY" -m conda_index "$CH" --no-zst --no-bz2 --channeldata --channel-name local
+          ls -l "$CH/noarch/"
+          # On Windows `file://D:\a\_temp/...` is read as host `d`.
+          if [ "$RUNNER_OS" = Windows ]; then
+            echo "CHURL=file:///$(printf '%s' "$CH" | tr '\\' '/')" >> "$GITHUB_ENV"
+          else
+            echo "CHURL=file://$CH" >> "$GITHUB_ENV"
+          fi
+
+      - name: "Install it -- local channel for us, conda-ci.qiyuan.me for isabelle"
+        run: |
+          set -euo pipefail
+          # Local channel first with --strict-channel-priority, so a build that cannot be
+          # solved fails here instead of a published one being installed.
+          conda create -y -n v \
+            -c "$CHURL" -c https://conda-ci.qiyuan.me -c conda-forge --override-channels \
+            --strict-channel-priority isabelle-afp
+          conda list -n v isabelle
+          eval "$(conda shell.bash hook)"; conda activate v
+          grep -q '"url": "file:' "$CONDA_PREFIX"/conda-meta/isabelle-afp-*.json \
+            || { echo "::error::isabelle-afp was not installed from the local channel"; exit 1; }
+
+      - name: "The post-link registered it, and AFP points into the package"
+        run: |
+          set -euo pipefail
+          eval "$(conda shell.bash hook)"; conda activate v
+          # The env's entry point, never <prefix>/isa/bin/isabelle (the distribution's
+          # unix launcher, which ships on Windows too).
+          if [ "$RUNNER_OS" = Windows ]; then ISA="$CONDA_PREFIX/Scripts/isabelle.bat"
+          else ISA="$CONDA_PREFIX/bin/isabelle"; fi
+          echo "ISA=$ISA" >> "$GITHUB_ENV"
+          # `isabelle getenv` answers in Cygwin form on Windows; Git-Bash wants /c/...
+          hu="$("$ISA" getenv -b ISABELLE_HOME_USER)"
+          case "$hu" in /cygdrive/*) hu="/${hu#/cygdrive/}" ;; esac
+          echo "COMPONENTS=$hu/etc/components" >> "$GITHUB_ENV"
+          cat "$hu/etc/components"
+          grep -q 'isabelle-afp/thys' "$hu/etc/components" \
+            || { echo "::error::the post-link did not register share/isabelle-afp/thys"; exit 1; }
+
+          # The AFP's etc/settings writes "### Version mismatch" to stderr on a wrong
+          # Isabelle; nothing may come out there.
+          afp="$("$ISA" getenv -b AFP 2> "$RUNNER_TEMP/getenv.err")"
+          if [ -s "$RUNNER_TEMP/getenv.err" ]; then
+            cat "$RUNNER_TEMP/getenv.err"; echo "::error::isabelle getenv wrote to stderr"; exit 1
+          fi
+          case "$afp" in /cygdrive/*) afp="/${afp#/cygdrive/}" ;; esac
+          want="$CONDA_PREFIX/share/isabelle-afp/thys"
+          if [ "$RUNNER_OS" = Windows ]; then want=$(cygpath -u "$want"); fi
+          echo "AFP=$afp"
+          # Windows paths ignore case (Isabelle writes the drive letter in capitals).
+          [ "${afp,,}" = "${want,,}" ] || { echo "::error::AFP is not $want"; exit 1; }
+
+      - name: "The structure of all sessions loads"
+        run: |
+          set -euo pipefail
+          eval "$(conda shell.bash hook)"; conda activate v
+          "$ISA" sessions -a | tr -d '\r' | LC_ALL=C sort > "$RUNNER_TEMP/with.txt"
+          wc -l < "$RUNNER_TEMP/with.txt"
+          grep -qx GoedelGod "$RUNNER_TEMP/with.txt" || { echo "::error::no session GoedelGod"; exit 1; }
+
+      - name: "GoedelGod builds (patched, HOL-based)"
+        run: |
+          set -euo pipefail
+          eval "$(conda shell.bash hook)"; conda activate v
+          "$ISA" build -v GoedelGod
+
+      - name: "The pre-unlink unregistered it, taking exactly the AFP's sessions"
+        env:
+          SESSIONS: ${{ needs.build.outputs.sessions }}
+        run: |
+          set -euo pipefail
+          eval "$(conda shell.bash hook)"; conda activate v
+          # --force removes only this package: removing isabelle too would delete the
+          # whole Isabelle user directory and make the check below vacuous.
+          conda remove -y --force isabelle-afp
+          [ -f "$COMPONENTS" ] || { echo "::error::etc/components vanished with the removal"; exit 1; }
+          cat "$COMPONENTS"
+          ! grep -q 'isabelle-afp' "$COMPONENTS" \
+            || { echo "::error::the pre-unlink did not unregister isabelle-afp"; exit 1; }
+
+          "$ISA" sessions -a | tr -d '\r' | LC_ALL=C sort > "$RUNNER_TEMP/without.txt"
+          gained=$(LC_ALL=C comm -23 "$RUNNER_TEMP/with.txt" "$RUNNER_TEMP/without.txt" | wc -l)
+          lost=$(LC_ALL=C comm -13 "$RUNNER_TEMP/with.txt" "$RUNNER_TEMP/without.txt" | wc -l)
+          echo "the AFP added $gained sessions (the recipe expects $SESSIONS) and hid $lost"
+          [ "$gained" -eq "$SESSIONS" ] && [ "$lost" -eq 0 ] \
+            || { echo "::error::the AFP's sessions are not the $SESSIONS the recipe expects"; exit 1; }
+
+  publish:
+    needs: [build, verify]
+    # A dry run stops here; publishing is the irreversible step.
+    if: ${{ !inputs.dry_run }}
+    uses: ./.github/workflows/publish-conda.yml
+    with:
+      artifact: conda-packages
+      package_name: isabelle-afp
+    secrets:
+      CONDA_R2_ACCESS_KEY_ID:     ${{ secrets.CONDA_R2_ACCESS_KEY_ID }}
+      CONDA_R2_SECRET_ACCESS_KEY: ${{ secrets.CONDA_R2_SECRET_ACCESS_KEY }}

@@ -1,0 +1,136 @@
+schema_version: 1
+
+# isabelle-afp: the Archive of Formal Proofs afp-2026-10-26 with a small local patch,
+# sources only, registered as an Isabelle component.  It is byte for byte the AFP the
+# semantic database was built from, and isabelle-semantic-data depends on this version
+# exactly: a database key hashes every .thy byte from its theory up to Pure
+# (Performant_Isabelle_ML library/theory_hash.ML), so an AFP entity is found only in
+# this tree.
+#
+# THE TREE is the official archive (pinned by sha256) plus afp-2026-10-26.local.patch
+# (MLML 930d7115; its header says what and why).  The build checks the patched tree
+# against tree_sha256 (tree-digest.sh), which was computed from archive + patch and equals
+# the trees the database was built on (the laptop's and cslh19's, 2026-12-15).
+#
+# THE VERSION names the tree: a tree with another digest is a new version (the same
+# archive: 2026.10.26.1, .2, ...; a new archive: its date); the build number only marks a
+# byte-identical repackaging.  This departs on purpose from PACKAGING_DESIGN.md §3.2
+# (changed content in the same version bumps the build number): the data pins the version.
+
+context:
+  version: "2026.10.26"
+  archive: afp-2026-10-26
+  tree_sha256: 0d6da4624f8c9d170bf51a5f05db054c2dfba00e033b276da32cabf134ccc693
+  # What release-isabelle-afp.yml expects `isabelle sessions -a` to gain from this
+  # component: the sessions the tree defines (five more are in ROOT comments).
+  sessions: 1074
+
+package:
+  name: isabelle-afp
+  version: ${{ version }}
+
+source:
+  - url: https://isa-afp.org/release/${{ archive }}.tar.gz
+    sha256: 7f48e3fc3dc823a30149a90fa4a614ed53be175273971f4923debb9457fa60e4
+
+build:
+  number: 0
+  noarch: generic
+  prefix_detection:
+    # The tree holds no build prefix, and no byte of it may be rewritten at install.
+    ignore: true
+  script:
+    interpreter: bash
+    env:
+      AFP_PATCH: ${{ archive }}.local.patch
+      TREE_SHA256: ${{ tree_sha256 }}
+    content: |
+      set -euo pipefail
+      cd "$SRC_DIR"
+
+      # GNU patch, not `source: patches:`: the patch turns
+      # thys/Axiom_Free_Ontological_Trinity/Diagnostics_Nitpick.thy from CRLF into LF,
+      # and rattler-build's patching leaves it CRLF (16,480 bytes instead of 16,079).
+      patch -p1 -F0 --no-backup-if-mismatch < "$RECIPE_DIR/$AFP_PATCH"
+      digest=$(bash "$RECIPE_DIR/tree-digest.sh" .)
+      if [ "$digest" != "$TREE_SHA256" ]; then
+        bash "$RECIPE_DIR/tree-digest.sh" -l .
+        echo "the patched tree's digest is $digest, the recipe pins $TREE_SHA256"
+        exit 1
+      fi
+
+      name=isabelle-afp
+      dest="$PREFIX/share/$name"
+      mkdir -p "$dest"
+      cp -a etc thys tools "$dest/"
+
+      # Link hooks, as in auto-sledgehammer's and isabelle-performant-ml's recipes (the
+      # reasons are there): both sets unconditionally (noarch installs on win-64 too),
+      # every hook exits 0, printf rather than a heredoc, the .bat in CRLF with the path
+      # in Cygwin form and a warm-up call first.  They register thys/, as the AFP's own
+      # instructions say; thys/etc/settings then registers its parent, whose etc/settings
+      # sets AFP_BASE and AFP.
+      mkdir -p "$PREFIX/bin" "$PREFIX/Scripts"
+      for spec in post-link:-u pre-unlink:-x; do
+        action=${spec%%:*}
+        verb=${spec##*:}
+
+        printf '%s\n' \
+          '#!/bin/bash' \
+          "\"\$PREFIX/isa/bin/isabelle\" components $verb \"\$PREFIX/share/$name/thys\" 2>/dev/null \\" \
+          "  || echo \"warning: 'isabelle components $verb $name' failed; the AFP sessions may be unavailable\"" \
+          'exit 0' \
+          > "$PREFIX/bin/.$name-$action.sh"
+        chmod +x "$PREFIX/bin/.$name-$action.sh"
+
+        printf '%s\r\n' \
+          '@echo off' \
+          "set \"COMP=%PREFIX%\\share\\$name\\thys\"" \
+          'set "DL=%COMP:~0,1%"' \
+          'set "REST=%COMP:~2%"' \
+          'set "REST=%REST:\=/%"' \
+          'set "CYG=/cygdrive/%DL%%REST%"' \
+          'call "%PREFIX%\isa\bin\isabelle.bat" getenv -b ISABELLE_HOME >nul 2>&1' \
+          "call \"%PREFIX%\\isa\\bin\\isabelle.bat\" components $verb \"%CYG%\" >nul 2>&1" \
+          'exit /b 0' \
+          > "$PREFIX/Scripts/.$name-$action.bat"
+      done
+
+requirements:
+  build:
+    - patch
+  run:
+    # Direct, and bounded to the series: the post-link writes the Isabelle user
+    # directory (PACKAGING_RULES.md, "Post-link contracts"), and this AFP release is
+    # written for Isabelle2026.
+    - isabelle >=2026,<2026.1
+
+about:
+  homepage: https://www.isa-afp.org
+  repository: https://github.com/xqyww123/isabelle-packaging-ci
+  license: LicenseRef-AFP
+  license_file:
+    - thys/LICENSE
+    - thys/LICENSE.LGPL
+  summary: "AFP afp-2026-10-26 with a small local patch, sources only"
+  description: |
+    The Archive of Formal Proofs, release afp-2026-10-26 for Isabelle2026, as an Isabelle
+    component: installing it registers its 1,074 sessions with the environment's Isabelle.
+
+    This is not the official release: it differs in 112 .thy files.  `nitpick` commands
+    are removed from 111 files of 28 entries (counterexample probes that time out in
+    parallel builds; each is followed by `oops`, so no theorem is lost).  One
+    instantiation in Rank_Nullity_Theorem/Miscellaneous.thy is commented out: it
+    duplicates the one in HOL-Library.Function_Real_Vectors (new in Isabelle2026); import
+    that theory instead.  The patch is in conda/third-party/isabelle-afp/ of
+    https://github.com/xqyww123/isabelle-packaging-ci and in this package's info/recipe/.
+    It is the tree the semantic database (isabelle-semantic-data) was built from, and
+    that package depends on this version.
+
+    Sources only, no heaps: build the sessions you use (`isabelle build -b <session>`, or
+    choose an AFP session as the editor's logic).  The semantic database finds AFP
+    entities only in theories that come from a heap.
+
+    Another AFP registered in the same environment, or passed with -d, makes every
+    command that loads sessions fail with "Duplicate session".  To use this one instead:
+    isabelle components -x <that AFP>/thys -u "$CONDA_PREFIX/share/isabelle-afp/thys"

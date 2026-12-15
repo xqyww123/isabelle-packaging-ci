@@ -5,6 +5,10 @@
 # today" is not evidence -- this rule is what makes it not matter.
 *.sh text eol=lf
 
+# Patches ship byte for byte: conda/third-party/isabelle-afp's has CRLF lines, and the
+# tree it produces is pinned by digest.
+*.patch -text
+
 # The Windows launcher must ship BYTE FOR BYTE: scripts/pack.sh copies it into
 # the package and `cmp`s the copy.  It is CRLF (since 2026-11-01; LF before):
 # cmd.exe can miss a `goto`/`call` label in an LF-only batch file, depending on

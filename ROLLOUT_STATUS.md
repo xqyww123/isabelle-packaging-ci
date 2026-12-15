@@ -5,7 +5,16 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-15 — `isabelle-afp` 2026.10.26 (build 0): the AFP afp-2026-10-26 with the
+Last updated: 2026-12-15 — `isabelle-semantic-embedding` 0.8.0 (build 0, five subdirs, tag `v0.8.0` =
+135e57b, run 49572068666, dry run 49564064760): the AFP's embedding vectors become a package of their
+own, `isabelle-semantic-data-vec-afp` (plan `ai-artifacts/AFP_VECTORS_PACKAGE_PLAN.md` in
+Semantic_Embedding); 0.8.0 reads it and exports both data packages. Bounds and run constraints as in
+0.7.0. Both runs waited for macOS arm64 runners, which GitHub was short of ("not acquired by Runner"),
+and passed on attempt 2 and 5. `download-counter.py check` printed nothing. Dependents on the channel:
+isabelle-minilang 0.6.0 and 0.7.0 (`>=0.3.0`, `>=0.5.0`). Its wheels run 49572067938 failed for the same
+shortage; it only serves PyPI, which is left for now.
+
+Before that, 2026-12-15 — `isabelle-afp` 2026.10.26 (build 0): the AFP afp-2026-10-26 with the
 local patch, byte for byte the tree the semantic database was built from, sources only, registered
 as a component (`isabelle >=2026,<2026.1`). Recipe `conda/third-party/isabelle-afp/`, workflow
 `release-isabelle-afp.yml` (dispatch-only; the recipe fixes version and build number). Release run
@@ -242,7 +251,7 @@ by the owner's decision of 2026-10-03).
 | `rocksdict` | 0.3.29 | third-party repackage, 5 subdirs x CPython 3.11-3.14 |
 | `json-spec` | 0.12.0 | third-party repackage, noarch — conda-forge has NO usable version |
 | `isabelle-afp` | 2026.10.26 | third-party, noarch generic, component, sources only (no heaps): afp-2026-10-26 plus the local patch (112 `.thy` files), the AFP the semantic data was built from; 1,074 sessions; Isabelle2026 only |
-| `isabelle-semantic-embedding` | 0.7.0 | **per-platform, 5 subdirs**, abi3 (3.12-3.14); Isabelle2026 only (0.5.0 is the last for 2025.2); PyPI 0.2.0 (not updated) |
+| `isabelle-semantic-embedding` | 0.8.0 | **per-platform, 5 subdirs**, abi3 (3.12-3.14); Isabelle2026 only (0.5.0 is the last for 2025.2); PyPI 0.2.0 (not updated) |
 | `isabelle-semantic-data` | 2026.12.13.1540 | noarch generic, **data**: the read-only system layer of the semantic DB; version = export timestamp; **18.71 GiB** (3.0M records with their vectors, two generations: Isabelle2026 and 2025-2), built off-runner; needs semantic-embedding >=0.6.0 (2026.10.09.0024 is the last for 2025.2) |
 | `isabelle-ai` | 0.3.0 (build 2) | noarch generic, **metapackage** — minilang + mcp + semantic-data, no files of its own; its floors are the channel's newest at every release (`minilang >=0.7.0`, `mcp >=0.7.0`, `semantic-data >=2026.10.09`) |
 | `isabelle-nunchaku` | 0.5.2 | component, **linux-64 only**; **no longer released** (owner, 2026-10-31): its workflow and recipe are removed, the published 0.5.2 stays |

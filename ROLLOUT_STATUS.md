@@ -5,7 +5,25 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-13 — auto-sledgehammer 0.3.2 (build 0), tag `v0.3.2` = a47d2fc. It adds
+Last updated: 2026-12-15 — `isabelle-afp` 2026.10.26 (build 0): the AFP afp-2026-10-26 with the
+local patch, byte for byte the tree the semantic database was built from, sources only, registered
+as a component (`isabelle >=2026,<2026.1`). Recipe `conda/third-party/isabelle-afp/`, workflow
+`release-isabelle-afp.yml` (dispatch-only; the recipe fixes version and build number). Release run
+49500884485 at d3fc7b6, after dry run 49499531322; on ubuntu and windows both checked the tree
+digest, the registration, `AFP` inside the package, the structure of all sessions, a build of
+GoedelGod, and a pre-unlink that takes away exactly its 1,074 sessions. `download-counter.py check`
+printed nothing. No package on the channel depends on it yet; the next `isabelle-semantic-data`
+will (`isabelle-afp ==2026.10.26`).
+
+Before that, 2026-12-15 — `isabelle-rpc` 0.7.0 (build 0, tag `v0.7.0` = baa2efc, run 49464613276,
+dry run 49464282402) and `isabelle-semantic-embedding` 0.7.0 (build 0, five subdirs, tag `v0.7.0` =
+34d04d6, run 49468450964, dry run 49466890110): keys count the theories of sort classes (snapshot
+format "3"). semantic-embedding 0.7.0 requires `isabelle-rpc >=0.7.0`. Run constraints: rpc 0.7.0
+`isabelle-semantic-embedding >=0.7.0`, semantic-embedding 0.7.0 `isabelle-semantic-data
+>2026.12.13.1540`. semantic-embedding's PyPI publish (wheels run 49468450702) waits at its approval
+gate, unapproved (owner: leave PyPI for now).
+
+Before that, 2026-12-13 — auto-sledgehammer 0.3.2 (build 0), tag `v0.3.2` = a47d2fc. It adds
 `Phi_Sledgehammer_Solver.with_concept_cache` (ecc0b91), which Isa-Mini's main calls since 4b7e655,
 and carries the other commits since 0.3.1 (006e5a8, 83c6707, d840b9a, 7e9ad4c, bfa23a2, e2758ff).
 Bounds unchanged: `isabelle >=2026,<2026.1`, `isabelle-performant-ml >=0.3.0,<0.4.0`. Release run
@@ -211,19 +229,20 @@ by the owner's decision of 2026-10-03).
 
 | Package | Version | Shape |
 |---|---|---|
-| `isabelle` | 2026; 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0, 0.3.1 and 0.3.2, `isabelle-rpc` 0.5.2, 0.5.3 and 0.6.0 and `isabelle-semantic-embedding` 0.6.0 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.1 and 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.1, 2026.0.2 and 2026.0.3 pin the build `isabelle ==2026 0`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
+| `isabelle` | 2026; 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0, 0.3.1 and 0.3.2, `isabelle-rpc` 0.5.2, 0.5.3, 0.6.0 and 0.7.0, `isabelle-semantic-embedding` 0.6.0 and 0.7.0 and `isabelle-afp` 2026.10.26 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.1 and 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.1, 2026.0.2 and 2026.0.3 pin the build `isabelle ==2026 0`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
 | `isabelle-patch-control` | 1.1.0 | noarch python, the patch tool that applies and reverses feature packages; released by the patch tool's `release-features.yml`, together with feature packages |
 | `isabelle-bicompose-rename-fix` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches `src/Pure/thm.ML` of the environment's Isabelle at install; Isabelle2026 only; license BSD-3-Clause (2026.0.1 has none); released by the patch tool's `release-features.yml` |
 | `isabelle-fast-abbrev-printing` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches five files of Pure (`item_net.ML`, `consts.ML`, `Isar/proof_context.ML`, `ROOT.ML`, and the new `improved_net.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-bicompose-rename-fix` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-sledgehammer-fact-trigger` | 2026.0.3 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches seven files of HOL (`Tools/Sledgehammer/sledgehammer_{fact,mash,mepo,prover_tactic,util}.ML`, `Tools/Metis/metis_tactic.ML` and `Tools/try0_util.ML`) of the environment's Isabelle at install; requires `isabelle-patch-control >=1.1`; Isabelle2026 only; built on `isabelle-fast-abbrev-printing` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-performant-ml` | 0.3.0 | noarch generic, two sessions (`Performant_Isabelle_ML`, `Performant_Isabelle_HOL`) + the prebuilt native library for 5 platforms (thread CPU clocks, the xxh128 theory hash); Isabelle2026 only (0.2.0 is the last for 2025.2) |
 | `auto-sledgehammer` | 0.3.2 | noarch generic, session; Isabelle2026 only (0.2.0 is the last for 2025.2); needs performant-ml 0.3.x since 0.3.1 |
-| `isabelle-rpc` | 0.6.0 | noarch python, session + Python host; Isabelle2026 only (0.5.1 is the last for 2025.2); needs performant-ml 0.3.x since 0.6.0; conda only since 0.4.1 (PyPI stays at 0.4.0) |
+| `isabelle-rpc` | 0.7.0 | noarch python, session + Python host; Isabelle2026 only (0.5.1 is the last for 2025.2); needs performant-ml 0.3.x since 0.6.0; conda only since 0.4.1 (PyPI stays at 0.4.0) |
 | `isabelle-mcp` | 0.7.1 | noarch python, no session, no hooks; Isabelle2026 only (0.7.0 build 1 is the last for 2025.2); PyPI 0.7.1 (0.7.0 is on PyPI too) |
 | `isabelle-minilang` | 0.7.0 | noarch python, session + AoA; PyPI `IsaMini` 0.5.0 (not updated) |
 | `rocksdict` | 0.3.29 | third-party repackage, 5 subdirs x CPython 3.11-3.14 |
 | `json-spec` | 0.12.0 | third-party repackage, noarch — conda-forge has NO usable version |
-| `isabelle-semantic-embedding` | 0.6.0 | **per-platform, 5 subdirs**, abi3 (3.12-3.14); Isabelle2026 only (0.5.0 is the last for 2025.2); PyPI 0.2.0 (not updated) |
+| `isabelle-afp` | 2026.10.26 | third-party, noarch generic, component, sources only (no heaps): afp-2026-10-26 plus the local patch (112 `.thy` files), the AFP the semantic data was built from; 1,074 sessions; Isabelle2026 only |
+| `isabelle-semantic-embedding` | 0.7.0 | **per-platform, 5 subdirs**, abi3 (3.12-3.14); Isabelle2026 only (0.5.0 is the last for 2025.2); PyPI 0.2.0 (not updated) |
 | `isabelle-semantic-data` | 2026.12.13.1540 | noarch generic, **data**: the read-only system layer of the semantic DB; version = export timestamp; **18.71 GiB** (3.0M records with their vectors, two generations: Isabelle2026 and 2025-2), built off-runner; needs semantic-embedding >=0.6.0 (2026.10.09.0024 is the last for 2025.2) |
 | `isabelle-ai` | 0.3.0 (build 2) | noarch generic, **metapackage** — minilang + mcp + semantic-data, no files of its own; its floors are the channel's newest at every release (`minilang >=0.7.0`, `mcp >=0.7.0`, `semantic-data >=2026.10.09`) |
 | `isabelle-nunchaku` | 0.5.2 | component, **linux-64 only**; **no longer released** (owner, 2026-10-31): its workflow and recipe are removed, the published 0.5.2 stays |

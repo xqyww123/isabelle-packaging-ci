@@ -51,7 +51,7 @@ jobs:
           set -euo pipefail
           # --render-only prints the rendered recipe as JSON on stdout.
           /tmp/rattler-build build --recipe "$RECIPE" --render-only 2>/dev/null > "$RUNNER_TEMP/render.json"
-          python3 -c 'import json,sys; c=json.load(open(sys.argv[1]))[0]["recipe"]["context"]; print(f"tree_sha256={c[\"tree_sha256\"]}"); print(f"sessions={c[\"sessions\"]}")' \
+          python3 -c 'import json,sys; c=json.load(open(sys.argv[1]))[0]["recipe"]["context"]; print("tree_sha256=%s" % c["tree_sha256"]); print("sessions=%d" % c["sessions"])' \
             "$RUNNER_TEMP/render.json" | tee -a "$GITHUB_OUTPUT"
 
       - name: Build the package

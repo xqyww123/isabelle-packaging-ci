@@ -5,7 +5,19 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-16 — `isabelle-semantic-data` and `isabelle-semantic-data-vec-afp` 2026.12.15.1741 (build
+Last updated: 2026-12-16 — `isabelle-minilang` 0.7.1 (build 0), its first release on Isabelle2026, tag
+`v0.7.1` = Isa-Mini c6c9121. It requires `isabelle >=2026,<2026.1`, `auto-sledgehammer >=0.3.2,<0.4.0`,
+`isabelle-rpc >=0.7.0` and `isabelle-semantic-embedding >=0.7.0`. Release run 49716439494 (dry run
+49715639819, whose verify installed auto-sledgehammer 0.3.2, isabelle-rpc 0.7.0, isabelle-semantic-embedding
+0.8.0 and isabelle-performant-ml 0.3.0 from the channel, built Auto_Sledgehammer, Minilang and Minilang_AoA, and
+imported IsaMini.AoA). Publish green, smoke green on ubuntu and windows. Before it, AoA's suite ran on cslh19
+from the same sources and the channel's combination, with `isabelle-semantic-data` 2026.12.15.1741 as the
+system DB. `download-counter.py check` printed nothing. PyPI `IsaMini` stays at 0.5.0. Dependents on the
+channel: `isabelle-ai` 0.2.0 and 0.3.0 (minilang `>=0.6.0` / `>=0.7.0`, no `isabelle` bound of their own),
+which an Isabelle2026 environment can now solve with 0.7.1; `isabelle-semantic-data` (run_constraints
+minilang `>=0.6.0`).
+
+Before that, 2026-12-16 — `isabelle-semantic-data` and `isabelle-semantic-data-vec-afp` 2026.12.15.1741 (build
 0), released together by one dispatch of `release-semantic-db.yml` (run 49705612777, dry run 49703526766), from files
 built on cslh19 by Semantic_Embedding's `RELEASE.md` and uploaded to the HF dataset. The data package holds all 1.54M
 records of Isabelle2026's generation (the 2025-2 generation is no longer shipped) and the vectors of Isabelle's own
@@ -247,7 +259,7 @@ by the owner's decision of 2026-10-03).
 
 | Package | Version | Shape |
 |---|---|---|
-| `isabelle` | 2026; 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0, 0.3.1 and 0.3.2, `isabelle-rpc` 0.5.2, 0.5.3, 0.6.0 and 0.7.0, `isabelle-semantic-embedding` 0.6.0 and 0.7.0 and `isabelle-afp` 2026.10.26 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.1 and 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.1, 2026.0.2 and 2026.0.3 pin the build `isabelle ==2026 0`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
+| `isabelle` | 2026; 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0, 0.3.1 and 0.3.2, `isabelle-rpc` 0.5.2, 0.5.3, 0.6.0 and 0.7.0, `isabelle-semantic-embedding` 0.6.0, 0.7.0 and 0.8.0, `isabelle-minilang` 0.7.1 and `isabelle-afp` 2026.10.26 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.1 and 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.1, 2026.0.2 and 2026.0.3 pin the build `isabelle ==2026 0`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
 | `isabelle-patch-control` | 1.1.0 | noarch python, the patch tool that applies and reverses feature packages; released by the patch tool's `release-features.yml`, together with feature packages |
 | `isabelle-bicompose-rename-fix` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches `src/Pure/thm.ML` of the environment's Isabelle at install; Isabelle2026 only; license BSD-3-Clause (2026.0.1 has none); released by the patch tool's `release-features.yml` |
 | `isabelle-fast-abbrev-printing` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches five files of Pure (`item_net.ML`, `consts.ML`, `Isar/proof_context.ML`, `ROOT.ML`, and the new `improved_net.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-bicompose-rename-fix` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
@@ -256,7 +268,7 @@ by the owner's decision of 2026-10-03).
 | `auto-sledgehammer` | 0.3.2 | noarch generic, session; Isabelle2026 only (0.2.0 is the last for 2025.2); needs performant-ml 0.3.x since 0.3.1 |
 | `isabelle-rpc` | 0.7.0 | noarch python, session + Python host; Isabelle2026 only (0.5.1 is the last for 2025.2); needs performant-ml 0.3.x since 0.6.0; conda only since 0.4.1 (PyPI stays at 0.4.0) |
 | `isabelle-mcp` | 0.7.1 | noarch python, no session, no hooks; Isabelle2026 only (0.7.0 build 1 is the last for 2025.2); PyPI 0.7.1 (0.7.0 is on PyPI too) |
-| `isabelle-minilang` | 0.7.0 | noarch python, session + AoA; PyPI `IsaMini` 0.5.0 (not updated) |
+| `isabelle-minilang` | 0.7.1 | noarch python, session + AoA; Isabelle2026 only (0.7.0 is the last for 2025.2); PyPI `IsaMini` 0.5.0 (not updated) |
 | `rocksdict` | 0.3.29 | third-party repackage, 5 subdirs x CPython 3.11-3.14 |
 | `json-spec` | 0.12.0 | third-party repackage, noarch — conda-forge has NO usable version |
 | `isabelle-afp` | 2026.10.26 | third-party, noarch generic, component, sources only (no heaps): afp-2026-10-26 plus the local patch (112 `.thy` files), the AFP the semantic data was built from; 1,074 sessions; Isabelle2026 only |
@@ -286,7 +298,7 @@ that permitted the defect deletion: `CHANNEL_OPERATIONS.md`, "Defect deletions".
   0.3.0, auto-sledgehammer 0.3.0, 0.3.1 and 0.3.2 and isabelle-rpc 0.5.2, 0.5.3 and 0.6.0
   (2026-11-02..12-13); auto-sledgehammer 0.3.1 moved its cap on performant-ml to 0.3.x, as
   isabelle-minilang for Isabelle2026 needs (it needs auto-sledgehammer and isabelle-rpc 0.6.0
-  together); every other
+  together); isabelle-minilang 0.7.1 (2026-12-16); every other
   package that depends on `isabelle` still needs one: the SKILL conda-release, "11. A new
   Isabelle release";
   `isabelle-ai` goes last (`RELEASE_ISABELLE.md`, "`isabelle-ai`").

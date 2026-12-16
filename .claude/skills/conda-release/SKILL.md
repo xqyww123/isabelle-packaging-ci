@@ -48,7 +48,8 @@ the procedure for any package; a package's own extra steps are in its repository
   `/usr/bin/grep -lE '^ *package_name: <package>$' ~/Current/MLML/contrib/*/.github/workflows/*.yml`
   (`/usr/bin/grep`, because the default grep hides `contrib/`). One file: that is the release workflow, and the
   checkout it sits in is `<repo>`. Nothing: a feature package, released by the SKILL isabelle-patch-feature. Anything
-  else: ask the owner.
+  else: ask the owner. `isabelle-semantic-data-vec-afp` is released only together with `isabelle-semantic-data`, by
+  that package's workflow and `RELEASE.md`; an order for either is an order for both.
 - If `<repo>` has a `RELEASE.md` at its root, read it first and follow what it says for the package you release. It
   only adds steps; where it contradicts this SKILL, stop and ask the owner.
 - The workflow's `on:` says whether a tag push releases it (tag-released, section 5) or only a dispatch

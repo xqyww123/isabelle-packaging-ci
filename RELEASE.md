@@ -10,4 +10,4 @@ where those steps are:
 | `isabelle-ai` | `RELEASE_ISABELLE.md`, "`isabelle-ai`" |
 | `rocksdict` | `RELEASE_ROCKSDICT.md` |
 
-`json-spec` has none.
+`json-spec` and `isabelle-afp` have none.

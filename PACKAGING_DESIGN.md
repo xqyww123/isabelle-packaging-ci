@@ -1196,7 +1196,7 @@ The CI installs a fixed version from PyPI and **does not look at** MLML's submod
 | **J** | 🔴 **make `isabelle.bat` self-locating + move it into `<ISABELLE_HOME>\bin\`** (now it hard-codes the path and **cannot go into a conda package**); measure recursion and relocatability | 🔄 **in progress** |
 | E | conda recipes: the `isabelle` package (the bundle inside the package) + component packages + Python packages + metapackage | to do |
 | F | the CI's GUI screenshot test (Session 0 ⇒ **window-title assertions are unusable; the screenshot is the ground truth**; optionally Claude Code judges the image, suggested as advisory at first) | to do |
-| H | AFP is not yet handled in the packaging plan | to do |
+| H | AFP is not yet handled in the packaging plan | ✅ **done** (2026-12-15: the package `isabelle-afp`, recipe `conda/third-party/isabelle-afp/`, workflow `release-isabelle-afp.yml`; ROLLOUT_STATUS.md) |
 | I | Cloudflare dashboard: Browser Cache TTL → Respect Existing Headers; Bypass cache for the `repodata` path (**needs zone permissions; has to be clicked by hand**) | to do |
 
 > **D (adding a `build-release` subcommand to `my_better_isabelle_prover`) is cancelled** — that repository is

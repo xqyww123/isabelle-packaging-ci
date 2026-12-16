@@ -493,6 +493,10 @@ Suspect the dependencies before the hook.
   artifact that renders the tool unusable AND misattributes the cause; used once, for
   `isabelle-semantic-embedding` 0.1.1 win-64 only: "Deletion log" below) and
   owner-selected sweeps of superseded versions (since 2026-07-28).
+- **PyPI is given up for `isabelle-semantic-embedding`** (owner, 2026-12-16: "PyPI 也明确放弃了"). It
+  stays at 0.2.0 there. The `pypi` gates of its wheels runs stay unapproved (0.7.0's, run 49468450702, waits
+  there), and a wheels run that fails only for PyPI's sake (0.8.0's, run 49572067938, failed for the macOS runner
+  shortage) or a red PyPI check is not followed up.
 
 ---
 

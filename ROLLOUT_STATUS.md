@@ -5,7 +5,14 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-16 — `isabelle-minilang` 0.7.1 (build 0), its first release on Isabelle2026, tag
+Last updated: 2026-12-16 — `isabelle-ai` 0.3.1 (build 0), the metapackage for Isabelle2026, by one dispatch of
+`release-isabelle-ai.yml` (run 49771618830, dry run 49766117396, both on 6343a2c). Its floors, the channel's newest:
+`isabelle-minilang >=0.7.1`, `isabelle-mcp >=0.7.1`, `isabelle-semantic-data >=2026.12.15.1741`. The build's test
+environment resolved isabelle 2026, isabelle-rpc 0.7.0, isabelle-semantic-embedding 0.8.0, auto-sledgehammer 0.3.2
+and isabelle-afp 2026.10.26, and imported IsaMini, IsaMini.AoA and isabelle_mcp. Publish and smoke green.
+`download-counter.py check` printed nothing. No package on the channel depends on `isabelle-ai`.
+
+Before that, 2026-12-16 — `isabelle-minilang` 0.7.1 (build 0), its first release on Isabelle2026, tag
 `v0.7.1` = Isa-Mini c6c9121. It requires `isabelle >=2026,<2026.1`, `auto-sledgehammer >=0.3.2,<0.4.0`,
 `isabelle-rpc >=0.7.0` and `isabelle-semantic-embedding >=0.7.0`. Release run 49716439494 (dry run
 49715639819, whose verify installed auto-sledgehammer 0.3.2, isabelle-rpc 0.7.0, isabelle-semantic-embedding
@@ -275,7 +282,7 @@ by the owner's decision of 2026-10-03).
 | `isabelle-semantic-embedding` | 0.8.0 | **per-platform, 5 subdirs**, abi3 (3.12-3.14); Isabelle2026 only (0.5.0 is the last for 2025.2); PyPI 0.2.0 (not updated) |
 | `isabelle-semantic-data` | 2026.12.15.1741 | noarch generic, **data**: the read-only system layer of the semantic DB, Isabelle2026's generation only; version = export timestamp; 1.31 GiB (all 1.54M records, and the vectors of Isabelle's own libraries; the AFP's are computed on demand); built off-runner; one post-link hook (the vector purge); needs `isabelle-semantic-embedding >=0.8.0` and `isabelle-afp ==2026.10.26` |
 | `isabelle-semantic-data-vec-afp` | 2026.12.15.1741 | noarch generic, **data**: the AFP's 1.37M embedding vectors, installed into the data package's `vec-afp/`; 8.37 GiB; needs `isabelle-semantic-data ==` its version; released only together with it, by its workflow |
-| `isabelle-ai` | 0.3.0 (build 2) | noarch generic, **metapackage** — minilang + mcp + semantic-data, no files of its own; its floors are the channel's newest at every release (`minilang >=0.7.0`, `mcp >=0.7.0`, `semantic-data >=2026.10.09`) |
+| `isabelle-ai` | 0.3.1 | noarch generic, **metapackage** — minilang + mcp + semantic-data, no files of its own; its floors are the channel's newest at every release (`minilang >=0.7.1`, `mcp >=0.7.1`, `semantic-data >=2026.12.15.1741`, so Isabelle2026 only; 0.3.0 build 2 is the last for 2025.2) |
 | `isabelle-nunchaku` | 0.5.2 | component, **linux-64 only**; **no longer released** (owner, 2026-10-31): its workflow and recipe are removed, the published 0.5.2 stays |
 
 **The rollout is complete.** Every package in the original plan is published, and every one
@@ -301,7 +308,7 @@ that permitted the defect deletion: `CHANNEL_OPERATIONS.md`, "Defect deletions".
   together); isabelle-minilang 0.7.1 (2026-12-16); every other
   package that depends on `isabelle` still needs one: the SKILL conda-release, "11. A new
   Isabelle release";
-  `isabelle-ai` goes last (`RELEASE_ISABELLE.md`, "`isabelle-ai`").
+  `isabelle-ai` goes last (`RELEASE_ISABELLE.md`, "`isabelle-ai`"): 0.3.1 (2026-12-16).
 - (Closed 2026-11-02.) isabelle-mcp's PyPI publishes: the owner approved the `pypi` gate of
   the v0.7.1 ci.yml run 41425364665 (after 0.7.1 was on the conda channel) and then of the
   v0.7.0 run 40616658139 (so that the docs' pin for Isabelle2025-2 resolves); both published.

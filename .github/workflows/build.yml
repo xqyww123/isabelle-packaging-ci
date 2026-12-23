@@ -257,6 +257,20 @@ jobs:
           $CONDA/bin/conda create -y -p "$RUNNER_TEMP/isaenv" \
             -c "file://$CH" -c conda-forge --override-channels isabelle
 
+      # PACKAGING_RULES.md, "Dependencies from conda-forge": never a bare `python`.
+      - name: "Every isabelle package requires python with a version"
+        run: |
+          set -euo pipefail
+          $CONDA/bin/python - <<'PY'
+          import json, os, pathlib, sys
+          records = [(f"{rd.parent.name}/{fn}", m.get("depends", []))
+                     for rd in sorted(pathlib.Path(os.environ["CH"]).glob("*/repodata.json"))
+                     for fn, m in json.load(rd.open()).get("packages.conda", {}).items() if m["name"] == "isabelle"]
+          bare = [fn for fn, depends in records if any(d.split()[:2] in (["python"], ["python", "*"]) for d in depends)]
+          if bare or not records:
+              sys.exit(f"::error::{len(records)} isabelle records; requiring a bare python: {bare}")
+          PY
+
       - name: "linux-64: install and RUN"
         run: |
           set -euo pipefail

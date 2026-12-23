@@ -33,6 +33,9 @@ Check the transitive dependencies too, under the Python you ship: the solver can
 and fails at import (the header comment of `conda/third-party/json-spec/recipe.yaml` describes such a case). Then pin
 a floor at the version that works, in your own recipe.
 
+Never require a bare `python`; give it a floor (`python >=3.12`). Removing another package let
+conda's default solver replace Python 3.15 with 1.6 (`isabelle` 2026 build 0, 2026-12).
+
 ## ROOT exposure
 
 Registering a component (`isabelle components -u`) adds every session of its ROOT to the session structure that every

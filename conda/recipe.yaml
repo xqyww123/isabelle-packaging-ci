@@ -254,9 +254,12 @@ build:
 # An Isabelle bundle vendors its entire runtime (Poly/ML, JDK, E, Z3, Vampire, ...).
 # python is only for the post-link's conda/rerun_post_links.py; it comes from
 # conda-forge, so every install of this package names that channel too.
+# The floor is isabelle-patch-control's, so the feature packages install with whatever
+# python a solver picks.  With a bare `python` (2026 build 0), removing another package
+# let conda's default solver replace Python 3.15 with 1.6.
 requirements:
   run:
-    - python
+    - python >=3.12
 
 tests:
   - script:

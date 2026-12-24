@@ -1295,7 +1295,9 @@ current transaction: after `--force-reinstall isabelle`, only `isabelle`'s own p
 features and the registrations back; after an upgrade to a new build, the feature packages are replaced along with it and
 re-patch through their own post-links, and only the component registrations still rely on `isabelle`'s post-link to be
 restored. It is written in Python (so the `isabelle` package depends on python, and installing it needs
-`-c conda-forge`); this is a deviation from the §3.1 principle "a post-link does nothing", of the same kind as the
+`-c conda-forge`; the requirement has a floor, `python >=3.12`, isabelle-patch-control's: with the bare `python`
+of 2026 build 0, removing another package let conda's default solver since 26.10 replace Python with 1.6, after
+which feature installs failed; build 0 was deleted 2026-12-24, `ai-artifacts/PYTHON_FLOOR_PLAN.md`); this is a deviation from the §3.1 principle "a post-link does nothing", of the same kind as the
 component packages' `components -u` hooks. This is a deliberate exception to §9, for these reasons:
 
 1. The package manager manages the patches, and users decide for themselves which patches to install: install

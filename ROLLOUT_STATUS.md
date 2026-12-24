@@ -5,7 +5,17 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-16 — `isabelle-ai` 0.3.1 (build 0), the metapackage for Isabelle2026, by one dispatch of
+Last updated: 2026-12-24 — `isabelle` 2026 build 1, which requires `python >=3.12` (release.yml run 51377228461,
+rehearsal ci.yml 51357704306, both on ff4a01c), and the three feature packages re-released for it, build
+`Isabelle2026_1`: `isabelle-bicompose-rename-fix` 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2,
+`isabelle-sledgehammer-fact-trigger` 2026.0.3 (release-features run 51403177717; rehearsals 51367667444 against the
+CI artifact and 51396859316 against the channel, all on d5a52ed, reusing isabelle-patch-control 1.1.0). Then build 0
+in all five subdirs and the six feature builds pinned to it were deleted in one sweep ("Deletion log"). Why: conda's
+default solver since 26.10 (conda-rattler-solver) replaced python 3.15 with 1.6 on a removal under build 0's bare
+`python`, after which feature installs failed; an `isabelle` brought in by a component fell back to build 0 while it
+stayed on the channel. Plan: `ai-artifacts/PYTHON_FLOOR_PLAN.md`.
+
+Before that, 2026-12-16 — `isabelle-ai` 0.3.1 (build 0), the metapackage for Isabelle2026, by one dispatch of
 `release-isabelle-ai.yml` (run 49771618830, dry run 49766117396, both on 6343a2c). Its floors, the channel's newest:
 `isabelle-minilang >=0.7.1`, `isabelle-mcp >=0.7.1`, `isabelle-semantic-data >=2026.12.15.1741`. The build's test
 environment resolved isabelle 2026, isabelle-rpc 0.7.0, isabelle-semantic-embedding 0.8.0, auto-sledgehammer 0.3.2
@@ -266,11 +276,11 @@ by the owner's decision of 2026-10-03).
 
 | Package | Version | Shape |
 |---|---|---|
-| `isabelle` | 2026; 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0, 0.3.1 and 0.3.2, `isabelle-rpc` 0.5.2, 0.5.3, 0.6.0 and 0.7.0, `isabelle-semantic-embedding` 0.6.0, 0.7.0 and 0.8.0, `isabelle-minilang` 0.7.1 and `isabelle-afp` 2026.10.26 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.1 and 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.1, 2026.0.2 and 2026.0.3 pin the build `isabelle ==2026 0`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
+| `isabelle` | 2026 (build 1); 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; its build 1 requires `python >=3.12` (build 0, with a bare `python`, was deleted 2026-12-24); 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0, 0.3.1 and 0.3.2, `isabelle-rpc` 0.5.2, 0.5.3, 0.6.0 and 0.7.0, `isabelle-semantic-embedding` 0.6.0, 0.7.0 and 0.8.0, `isabelle-minilang` 0.7.1 and `isabelle-afp` 2026.10.26 accept 2026 (`isabelle >=2026,<2026.1`), and `isabelle-bicompose-rename-fix` 2026.0.2, `isabelle-fast-abbrev-printing` 2026.0.2 and `isabelle-sledgehammer-fact-trigger` 2026.0.3 pin the build `isabelle ==2026 1`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
 | `isabelle-patch-control` | 1.1.0 | noarch python, the patch tool that applies and reverses feature packages; released by the patch tool's `release-features.yml`, together with feature packages |
-| `isabelle-bicompose-rename-fix` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches `src/Pure/thm.ML` of the environment's Isabelle at install; Isabelle2026 only; license BSD-3-Clause (2026.0.1 has none); released by the patch tool's `release-features.yml` |
-| `isabelle-fast-abbrev-printing` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches five files of Pure (`item_net.ML`, `consts.ML`, `Isar/proof_context.ML`, `ROOT.ML`, and the new `improved_net.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-bicompose-rename-fix` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
-| `isabelle-sledgehammer-fact-trigger` | 2026.0.3 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches seven files of HOL (`Tools/Sledgehammer/sledgehammer_{fact,mash,mepo,prover_tactic,util}.ML`, `Tools/Metis/metis_tactic.ML` and `Tools/try0_util.ML`) of the environment's Isabelle at install; requires `isabelle-patch-control >=1.1`; Isabelle2026 only; built on `isabelle-fast-abbrev-printing` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
+| `isabelle-bicompose-rename-fix` | 2026.0.2 (build `Isabelle2026_1`) | noarch generic, **feature package**: patches `src/Pure/thm.ML` of the environment's Isabelle at install; Isabelle2026 only; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
+| `isabelle-fast-abbrev-printing` | 2026.0.2 (build `Isabelle2026_1`) | noarch generic, **feature package**: patches five files of Pure (`item_net.ML`, `consts.ML`, `Isar/proof_context.ML`, `ROOT.ML`, and the new `improved_net.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-bicompose-rename-fix` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
+| `isabelle-sledgehammer-fact-trigger` | 2026.0.3 (build `Isabelle2026_1`) | noarch generic, **feature package**: patches seven files of HOL (`Tools/Sledgehammer/sledgehammer_{fact,mash,mepo,prover_tactic,util}.ML`, `Tools/Metis/metis_tactic.ML` and `Tools/try0_util.ML`) of the environment's Isabelle at install; requires `isabelle-patch-control >=1.1`; Isabelle2026 only; built on `isabelle-fast-abbrev-printing` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-performant-ml` | 0.3.0 | noarch generic, two sessions (`Performant_Isabelle_ML`, `Performant_Isabelle_HOL`) + the prebuilt native library for 5 platforms (thread CPU clocks, the xxh128 theory hash); Isabelle2026 only (0.2.0 is the last for 2025.2) |
 | `auto-sledgehammer` | 0.3.2 | noarch generic, session; Isabelle2026 only (0.2.0 is the last for 2025.2); needs performant-ml 0.3.x since 0.3.1 |
 | `isabelle-rpc` | 0.7.0 | noarch python, session + Python host; Isabelle2026 only (0.5.1 is the last for 2025.2); needs performant-ml 0.3.x since 0.6.0; conda only since 0.4.1 (PyPI stays at 0.4.0) |
@@ -546,6 +556,16 @@ rather than treating a red dry run as a setback.
 | `isabelle-minilang` | 0.5.0 | noarch | owner-selected sweep; superseded by 0.6.0 | 2026-07-28 |
 | `isabelle-semantic-embedding` | 0.2.0 | all five platform subdirs | owner-selected sweep; superseded by 0.3.0 | 2026-07-28 |
 | `isabelle-ai` | 0.3.0 (build 0) | noarch | owner-selected sweep; superseded by 0.3.0 build 1, the republish with the raised floors | 2026-10-09 |
+| `isabelle` | 2026 (build 0) | linux-64 | defect: its bare `python` let conda's default solver (26.10+) replace python with 1.6 on a removal, after which installs failed with `python 1.6.*`; superseded by 2026 build 1 | 2026-12-24 |
+| `isabelle` | 2026 (build 0) | osx-64 | defect: as linux-64 | 2026-12-24 |
+| `isabelle` | 2026 (build 0) | win-64 | defect: as linux-64, with python 3.7.1 | 2026-12-24 |
+| `isabelle` | 2026 (build 0) | linux-aarch64 | owner-selected sweep; superseded by 2026 build 1 | 2026-12-24 |
+| `isabelle` | 2026 (build 0) | osx-arm64 | owner-selected sweep; superseded by 2026 build 1 | 2026-12-24 |
+| `isabelle-bicompose-rename-fix` | 2026.0.1 | noarch | owner-selected sweep; superseded by 2026.0.2 | 2026-12-24 |
+| `isabelle-bicompose-rename-fix` | 2026.0.2 (build `Isabelle2026_0`) | noarch | owner-selected sweep; superseded by 2026.0.2 build 1 | 2026-12-24 |
+| `isabelle-fast-abbrev-printing` | 2026.0.2 (build `Isabelle2026_0`) | noarch | owner-selected sweep; superseded by 2026.0.2 build 1 | 2026-12-24 |
+| `isabelle-sledgehammer-fact-trigger` | 2026.0.1, 2026.0.2 | noarch | owner-selected sweep; superseded by 2026.0.3 | 2026-12-24 |
+| `isabelle-sledgehammer-fact-trigger` | 2026.0.3 (build `Isabelle2026_0`) | noarch | owner-selected sweep; superseded by 2026.0.3 build 1 | 2026-12-24 |
 
 Rows dated 2026-07-22 say "policy sweep": the automatic-retention framing of the time,
 since replaced by owner-selected sweeps.

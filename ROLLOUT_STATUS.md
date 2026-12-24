@@ -5,7 +5,18 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-24 — `isabelle-bash-process-kill-on-close` 2026.0.2 (new, build `Isabelle2026_0`, pins
+Last updated: 2026-12-24 — `isabelle-performant-ml` 0.3.1 (build 0), tag `v0.3.1` = 48148fa: adds
+`@{optional_feature}`, `Show_Term_Bindings` (on by default) and `Roundtrip_Syntax`. Release run 51555407574
+(dry run 51550786572, whose first attempt lost its x86_64-darwin leg to a macos-15-intel runner GitHub never
+assigned and was re-run; an earlier dry run, 51548856542, refused Readme.md and SKILL.md differing, which 48148fa
+fixed). Then `auto-sledgehammer` 0.3.3 (build 0), tag `v0.3.3` = a2c1b5b: one proof-replay mechanism
+(`lookup_cached_proof`, `replay_record`, `store_file`, `append_store_file`, the method `stored_proof`); its floor on
+performant-ml moves to `>=0.3.1,<0.4.0`, for `@{optional_feature}` (its first dry run, 51544919036, against 0.3.0,
+failed with "Undefined ML antiquotation"). Release run 51559205739 (dry run 51558773272). Direct dependents not
+released: `isabelle-rpc` 0.7.0 (performant-ml `>=0.3.0,<0.4.0`) and `isabelle-minilang` 0.7.1 (auto-sledgehammer
+`>=0.3.2,<0.4.0`), whose ML uses nothing 0.3.3 removed.
+
+Before that, 2026-12-24 — `isabelle-bash-process-kill-on-close` 2026.0.2 (new, build `Isabelle2026_0`, pins
 `isabelle ==2026 1`) with `isabelle-patch-control` 1.1.1, by one batch of the patch tool's `release-features.yml`
 (run 51547932985; dry run 51545042392; both with `tool_ref` 5e5cc5e). The feature's release 1 was tagged but never
 published: its README did not yet say that on Windows the jar cannot be recompiled while an Isabelle program runs.
@@ -293,7 +304,7 @@ by the owner's decision of 2026-10-03).
 
 | Package | Version | Shape |
 |---|---|---|
-| `isabelle` | 2026 (build 1); 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; its build 1 requires `python >=3.12` (build 0, with a bare `python`, was deleted 2026-12-24); 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, 0.7.2 and 0.7.3, `isabelle-performant-ml` 0.2.1 and 0.3.0, `auto-sledgehammer` 0.3.0, 0.3.1 and 0.3.2, `isabelle-rpc` 0.5.2, 0.5.3, 0.6.0 and 0.7.0, `isabelle-semantic-embedding` 0.6.0, 0.7.0 and 0.8.0, `isabelle-minilang` 0.7.1 and `isabelle-afp` 2026.10.26 accept 2026 (`isabelle >=2026,<2026.1`), and every feature package below (`isabelle-bicompose-rename-fix`, `isabelle-dynamic-dispatcher`, `isabelle-fast-abbrev-printing`, `isabelle-try0-interrupt-fix`, `isabelle-sledgehammer-fact-trigger`, `isabelle-default-fact-qualifiers`, `isabelle-global-form`, `isabelle-bash-process-kill-on-close`) pins the build `isabelle ==2026 1`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
+| `isabelle` | 2026 (build 1); 2025.2 | per-platform, 5 subdirs. 2026 is the official release unchanged; its build 1 requires `python >=3.12` (build 0, with a bare `python`, was deleted 2026-12-24); 2025.2 predates this rollout. `isabelle-mcp` 0.7.1, 0.7.2 and 0.7.3, `isabelle-performant-ml` 0.2.1, 0.3.0 and 0.3.1, `auto-sledgehammer` 0.3.0, 0.3.1, 0.3.2 and 0.3.3, `isabelle-rpc` 0.5.2, 0.5.3, 0.6.0 and 0.7.0, `isabelle-semantic-embedding` 0.6.0, 0.7.0 and 0.8.0, `isabelle-minilang` 0.7.1 and `isabelle-afp` 2026.10.26 accept 2026 (`isabelle >=2026,<2026.1`), and every feature package below (`isabelle-bicompose-rename-fix`, `isabelle-dynamic-dispatcher`, `isabelle-fast-abbrev-printing`, `isabelle-try0-interrupt-fix`, `isabelle-sledgehammer-fact-trigger`, `isabelle-default-fact-qualifiers`, `isabelle-global-form`, `isabelle-bash-process-kill-on-close`) pins the build `isabelle ==2026 1`; every other package below accepts only 2025.2 (`isabelle >=2025.2,<2025.3`) |
 | `isabelle-patch-control` | 1.1.1 | noarch python, the patch tool that applies and reverses feature packages; released by the patch tool's `release-features.yml`, together with feature packages |
 | `isabelle-bicompose-rename-fix` | 2026.0.2 (build `Isabelle2026_1`) | noarch generic, **feature package**: patches `src/Pure/thm.ML` of the environment's Isabelle at install; Isabelle2026 only; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-dynamic-dispatcher` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches two files of Pure (`ROOT.ML` and the new `ML/dynamic_dispatcher.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-bicompose-rename-fix` 2026.0.2; no license field; released by the patch tool's `release-features.yml` |
@@ -303,8 +314,8 @@ by the owner's decision of 2026-10-03).
 | `isabelle-sledgehammer-fact-trigger` | 2026.0.5 (build `Isabelle2026_0`); 2026.0.3 (build `Isabelle2026_1`) | noarch generic, **feature package**: patches HOL files of the environment's Isabelle at install: 2026.0.5 nine (`Tools/Sledgehammer/sledgehammer_{fact,instantiations,mash,mepo,prover_tactic,util}.ML`, `Tools/Metis/metis_{instantiations,tactic}.ML` and `Tools/try0_util.ML`), 2026.0.3 seven; requires `isabelle-patch-control >=1.1`; Isabelle2026 only; 2026.0.5 is built on `isabelle-fast-abbrev-printing` 2026.0.3 and `isabelle-try0-interrupt-fix` 2026.0.1, 2026.0.3 on `isabelle-fast-abbrev-printing` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-default-fact-qualifiers` | 2026.0.3 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches five files of Pure (`Isar/{attrib,bundle,method,proof_context,token}.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-sledgehammer-fact-trigger` 2026.0.5; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-global-form` | 2026.0.4 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches nine files (`Pure/{assumption,Isar/local_defs,Isar/local_theory,Isar/specification}.ML`, `HOL/Tools/BNF/bnf_{gfp,lfp,lfp_compat,lfp_rec_sugar,lift}.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-default-fact-qualifiers` 2026.0.3; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
-| `isabelle-performant-ml` | 0.3.0 | noarch generic, two sessions (`Performant_Isabelle_ML`, `Performant_Isabelle_HOL`) + the prebuilt native library for 5 platforms (thread CPU clocks, the xxh128 theory hash); Isabelle2026 only (0.2.0 is the last for 2025.2) |
-| `auto-sledgehammer` | 0.3.2 | noarch generic, session; Isabelle2026 only (0.2.0 is the last for 2025.2); needs performant-ml 0.3.x since 0.3.1 |
+| `isabelle-performant-ml` | 0.3.1 | noarch generic, two sessions (`Performant_Isabelle_ML`, `Performant_Isabelle_HOL`) + the prebuilt native library for 5 platforms (thread CPU clocks, the xxh128 theory hash); Isabelle2026 only (0.2.0 is the last for 2025.2) |
+| `auto-sledgehammer` | 0.3.3 | noarch generic, session; Isabelle2026 only (0.2.0 is the last for 2025.2); needs performant-ml 0.3.x since 0.3.1, and >=0.3.1 since 0.3.3 |
 | `isabelle-rpc` | 0.7.0 | noarch python, session + Python host; Isabelle2026 only (0.5.1 is the last for 2025.2); needs performant-ml 0.3.x since 0.6.0; conda only since 0.4.1 (PyPI stays at 0.4.0) |
 | `isabelle-mcp` | 0.7.3 | noarch python, no session, no hooks; Isabelle2026 only (0.7.0 build 1 is the last for 2025.2); PyPI 0.7.3 (0.7.0 to 0.7.2 are on PyPI too) |
 | `isabelle-minilang` | 0.7.1 | noarch python, session + AoA; Isabelle2026 only (0.7.0 is the last for 2025.2); PyPI `IsaMini` 0.5.0 (not updated) |

@@ -5,15 +5,23 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-25 (UTC) — `isabelle-sledgehammer-fact-trigger` 2026.0.6 (build `Isabelle2026_0`, pins
+Last updated: 2026-12-26 (UTC) — `isabelle-default-fact-qualifiers` 2026.0.4 and `isabelle-global-form` 2026.0.5 (both
+build `Isabelle2026_0`, pin `isabelle ==2026 1`; release tags `Isabelle2026/default_fact_qualifiers/4` and
+`Isabelle2026/global_form/5`), by one batch of the patch tool's `release-features.yml` (run 51894138804; dry run
+51891468000; both with `tool_ref` 7e0be7b, reusing isabelle-patch-control 1.1.2). Each ships the patch files of its version before:
+default-fact-qualifiers 2026.0.4 pins `isabelle-sledgehammer-fact-trigger` 2026.0.6, global-form 2026.0.5 pins
+default-fact-qualifiers 2026.0.4, so that installing either brings the tactic provers' fix of 2026.0.6. Round trip
+green; sessions and accept green on linux-64, linux-aarch64 and win-64; smoke green on linux-64 and win-64. No other
+package on the channel depends on the three.
+
+Before that, 2026-12-25 (UTC) — `isabelle-sledgehammer-fact-trigger` 2026.0.6 (build `Isabelle2026_0`, pins
 `isabelle ==2026 1`; release tag `Isabelle2026/sledgehammer_fact_trigger/6`), alone, by one batch of the patch tool's
 `release-features.yml` (run 51810403868; dry run 51808347296; both with `tool_ref` 7e0be7b, reusing
 isabelle-patch-control 1.1.2). Against 2026.0.5 one function changes: Sledgehammer's tactic provers read the name of
 an unnamed fact like any other name, so such a fact with schematic variables no longer makes them give up. Round trip
 green; sessions and accept green on linux-64, linux-aarch64 and win-64; smoke green on linux-64 and win-64. Direct
-dependent not released: `isabelle-default-fact-qualifiers` 2026.0.3, which pins 2026.0.5 (and through it
-`isabelle-global-form` 2026.0.4). The release tags built on 2026.0.6, `Isabelle2026/default_fact_qualifiers/4` and
-`Isabelle2026/global_form/5`, are cut but not published.
+dependent not released then: `isabelle-default-fact-qualifiers` 2026.0.3, which pins 2026.0.5 (and through it
+`isabelle-global-form` 2026.0.4); the entry above releases them.
 
 Before that, 2026-12-24 — `isabelle-patch-control` 1.1.2, alone, by one batch of the patch tool's
 `release-features.yml` (run 51587798759; dry run 51584467279; both with `tool_ref` 7e0be7b; the batch's only
@@ -328,8 +336,8 @@ by the owner's decision of 2026-10-03).
 | `isabelle-try0-interrupt-fix` | 2026.0.1 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches `src/HOL/Tools/try0_util.ML` of the environment's Isabelle at install; Isabelle2026 only; built on the pristine release; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-bash-process-kill-on-close` | 2026.0.2 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches `src/Pure/System/bash.scala` of the environment's Isabelle at install, so the next Isabelle/Scala command recompiles `lib/classes/isabelle.jar`; Isabelle2026 only; built on the pristine release; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-sledgehammer-fact-trigger` | 2026.0.6 and 2026.0.5 (build `Isabelle2026_0`); 2026.0.3 (build `Isabelle2026_1`) | noarch generic, **feature package**: patches HOL files of the environment's Isabelle at install: 2026.0.6 and 2026.0.5 nine (`Tools/Sledgehammer/sledgehammer_{fact,instantiations,mash,mepo,prover_tactic,util}.ML`, `Tools/Metis/metis_{instantiations,tactic}.ML` and `Tools/try0_util.ML`), 2026.0.3 seven; requires `isabelle-patch-control >=1.1`; Isabelle2026 only; 2026.0.6 and 2026.0.5 are built on `isabelle-fast-abbrev-printing` 2026.0.3 and `isabelle-try0-interrupt-fix` 2026.0.1, 2026.0.3 on `isabelle-fast-abbrev-printing` 2026.0.2; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
-| `isabelle-default-fact-qualifiers` | 2026.0.3 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches five files of Pure (`Isar/{attrib,bundle,method,proof_context,token}.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-sledgehammer-fact-trigger` 2026.0.5; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
-| `isabelle-global-form` | 2026.0.4 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches nine files (`Pure/{assumption,Isar/local_defs,Isar/local_theory,Isar/specification}.ML`, `HOL/Tools/BNF/bnf_{gfp,lfp,lfp_compat,lfp_rec_sugar,lift}.ML`) of the environment's Isabelle at install; Isabelle2026 only; built on `isabelle-default-fact-qualifiers` 2026.0.3; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
+| `isabelle-default-fact-qualifiers` | 2026.0.4 and 2026.0.3 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches five files of Pure (`Isar/{attrib,bundle,method,proof_context,token}.ML`) of the environment's Isabelle at install; Isabelle2026 only; 2026.0.4 is built on `isabelle-sledgehammer-fact-trigger` 2026.0.6, 2026.0.3 on 2026.0.5; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
+| `isabelle-global-form` | 2026.0.5 and 2026.0.4 (build `Isabelle2026_0`) | noarch generic, **feature package**: patches nine files (`Pure/{assumption,Isar/local_defs,Isar/local_theory,Isar/specification}.ML`, `HOL/Tools/BNF/bnf_{gfp,lfp,lfp_compat,lfp_rec_sugar,lift}.ML`) of the environment's Isabelle at install; Isabelle2026 only; 2026.0.5 is built on `isabelle-default-fact-qualifiers` 2026.0.4, 2026.0.4 on 2026.0.3; license BSD-3-Clause; released by the patch tool's `release-features.yml` |
 | `isabelle-performant-ml` | 0.3.1 | noarch generic, two sessions (`Performant_Isabelle_ML`, `Performant_Isabelle_HOL`) + the prebuilt native library for 5 platforms (thread CPU clocks, the xxh128 theory hash); Isabelle2026 only (0.2.0 is the last for 2025.2) |
 | `auto-sledgehammer` | 0.3.3 | noarch generic, session; Isabelle2026 only (0.2.0 is the last for 2025.2); needs performant-ml 0.3.x since 0.3.1, and >=0.3.1 since 0.3.3 |
 | `isabelle-rpc` | 0.7.0 | noarch python, session + Python host; Isabelle2026 only (0.5.1 is the last for 2025.2); needs performant-ml 0.3.x since 0.6.0; conda only since 0.4.1 (PyPI stays at 0.4.0) |

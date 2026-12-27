@@ -5,7 +5,29 @@ package and workflow authors: `PACKAGING_RULES.md`. Channel operations: `CHANNEL
 This file holds the **current state and the decisions already made**, so a fresh session can
 resume without re-litigating anything.
 
-Last updated: 2026-12-26 (UTC) — `isabelle-default-fact-qualifiers` 2026.0.4 and `isabelle-global-form` 2026.0.5 (both
+Last updated: 2026-12-27 (UTC) — `isabelle-rpc` 0.8.1 and `isabelle-minilang` 0.7.2 (both build 0), after
+`isabelle-rpc` 0.8.0 and `isabelle-semantic-embedding` 0.9.0 on 2026-12-26: experiences declared in a theory
+(Isabelle_RPC's attributes `formalization_experience` and `proof_experience`; Semantic_Embedding's
+`ai-artifacts/DECLARED_EXPERIENCE_PLAN.md`).
+- `isabelle-rpc` 0.8.0, tag `v0.8.0` = 54c5960, release run 51946881224 (dry run 51946569528).
+- `isabelle-semantic-embedding` 0.9.0, five subdirs, tag `v0.9.0` = 05054a4, release run 51960293392 (dry run
+  51957998103). Its first attempt lost its osx-arm64 leg to a macos-15 runner GitHub never assigned, and its failed
+  jobs were re-run. It requires `isabelle-rpc >=0.8.0` and `isabelle-performant-ml >=0.3.1,<0.4.0`. Run constraints:
+  `isabelle-minilang >=0.7.2` (the engine asks the callbacks of declared experiences at every experience search and
+  write, and an older AoA answers "Unknown callback") and `isabelle-semantic-data >2026.12.13.1540`.
+- `isabelle-minilang` 0.7.2's first dry run (51964741528, on 979c937) failed in Minilang_AoA:
+  `Context_Callbacks.mk_thm_scope_filter`, which its ML has called since Isa-Mini c0826ce, had never been committed
+  to Isabelle_RPC. Isabelle_RPC e758b02 commits it, released as `isabelle-rpc` 0.8.1, tag `v0.8.1` = e42fd2d,
+  release run 52093042231 (dry run 52092729974).
+- `isabelle-minilang` 0.7.2, tag `v0.7.2` = Isa-Mini d11fdc9, release run 52095524647 (dry run 52094941373). It
+  requires `isabelle >=2026,<2026.1`, `auto-sledgehammer >=0.3.3,<0.4.0`, `isabelle-rpc >=0.8.1` and
+  `isabelle-semantic-embedding >=0.9.0`. Publish green, smoke green on ubuntu and windows.
+
+`download-counter.py check` printed nothing for the three repositories. Direct dependents not released:
+`isabelle-ai` 0.3.1 (`isabelle-minilang >=0.7.1`) and `isabelle-semantic-data` 2026.12.15.1741
+(`isabelle-semantic-embedding >=0.8.0`, `isabelle-minilang >=0.6.0`), both of which accept the new versions.
+
+Before that, 2026-12-26 (UTC) — `isabelle-default-fact-qualifiers` 2026.0.4 and `isabelle-global-form` 2026.0.5 (both
 build `Isabelle2026_0`, pin `isabelle ==2026 1`; release tags `Isabelle2026/default_fact_qualifiers/4` and
 `Isabelle2026/global_form/5`), by one batch of the patch tool's `release-features.yml` (run 51894138804; dry run
 51891468000; both with `tool_ref` 7e0be7b, reusing isabelle-patch-control 1.1.2). Each ships the patch files of its version before:
